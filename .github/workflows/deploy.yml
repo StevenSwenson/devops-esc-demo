@@ -1,4 +1,4 @@
-name: Build and Push to AWS ECR
+name: Deploy to Amazon ECS
 
 on:
   push:
@@ -9,32 +9,36 @@ on:
       - main
 
 permissions:
-  id-token: write   # Required so GitHub can request a temporary OIDC token for AWS
-  contents: read    # Required so the runner can read your repository files
+  id-token: write
+  contents: read
 
 env:
-  AWS_REGION: us-east-2           # Change this if you created ECR in a different region
-  ECR_REPOSITORY: devops-esc-demo
+  AWS_REGION: us-east-2
+  ECR_REPOSITORY: devops-esc-demo        # Keep whichever repo name succeeded in Phase 3
+  ECS_CLUSTER: devops-demo-cluster
+  ECS_SERVICE: devops-demo-service
+  ECS_TASK_DEFINITION: task-definition.json
+  CONTAINER_NAME: web-app
 
 jobs:
-  build-and-push:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
 
-      # Runs ONLY on Pull Requests (verifies the Docker build without touching AWS)
+      # CI Check: Runs on Pull Requests to catch broken Docker builds before merging
       - name: Test Docker build (Pull Request CI)
         if: github.event_name == 'pull_request'
         run: docker build -t $ECR_REPOSITORY:pr-test .
 
-      # Runs ONLY when pushed/merged to main (authenticates and pushes to ECR)
+      # CD Pipeline: Runs when merged/pushed to main
       - name: Configure AWS credentials via OIDC
         if: github.event_name == 'push'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::565087260963:role/GitHubActionsECSRole
+          role-to-assume: arn:aws:iam::565087260968:role/GitHubActionsECSRole
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
@@ -44,9 +48,29 @@ jobs:
 
       - name: Build, tag, and push Docker image to ECR
         if: github.event_name == 'push'
+        id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Render new Amazon ECS task definition
+        if: github.event_name == 'push'
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ${{ env.ECS_TASK_DEFINITION }}
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.build-image.outputs.image }}
+
+      - name: Deploy Amazon ECS task definition
+        if: github.event_name == 'push'
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
