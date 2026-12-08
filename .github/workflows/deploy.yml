@@ -1,1 +1,52 @@
+name: Build and Push to AWS ECR
 
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  id-token: write   # Required so GitHub can request a temporary OIDC token for AWS
+  contents: read    # Required so the runner can read your repository files
+
+env:
+  AWS_REGION: us-east-2           # Change this if you created ECR in a different region
+  ECR_REPOSITORY: devops-ecs-demo
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      # Runs ONLY on Pull Requests (verifies the Docker build without touching AWS)
+      - name: Test Docker build (Pull Request CI)
+        if: github.event_name == 'pull_request'
+        run: docker build -t $ECR_REPOSITORY:pr-test .
+
+      # Runs ONLY when pushed/merged to main (authenticates and pushes to ECR)
+      - name: Configure AWS credentials via OIDC
+        if: github.event_name == 'push'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::565087260963:role/GitHubActionsECSRole
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        if: github.event_name == 'push'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push Docker image to ECR
+        if: github.event_name == 'push'
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
