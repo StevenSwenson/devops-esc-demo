@@ -14,7 +14,7 @@ permissions:
 
 env:
   AWS_REGION: us-east-2           # Change this if you created ECR in a different region
-  ECR_REPOSITORY: devops-ecs-demo
+  ECR_REPOSITORY: devops-esc-demo
 
 jobs:
   build-and-push:
