@@ -1,3 +1,416 @@
-<h1>My First DevOps Pipeline - Version 2.0.0 - GITHUB ACTIONS TEST</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steven Swenson | Cloud, Automation &amp; DevOps Portfolio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-hover: #172033;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-<h2>updated 12/8</h2>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Top Status Bar */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1.1rem;
+      margin-bottom: 2.5rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .meta-tag {
+      color: var(--muted);
+    }
+
+    /* Hero */
+    header {
+      margin-bottom: 2.75rem;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .lead {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .lead strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Section Headings */
+    section {
+      margin-bottom: 2.75rem;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    /* Interactive Pipeline Box */
+    .pipeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.85rem 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--sans);
+    }
+
+    .step-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .step-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .step-num {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+
+    .step-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .pipeline-detail {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.15rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .pipeline-detail strong {
+      color: var(--text);
+    }
+
+    /* Experience / Foundation Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Skills Pills */
+    .skills-group {
+      margin-bottom: 1rem;
+    }
+
+    .skills-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="status-bar">
+      <span class="live-indicator">
+        <span class="pulse"></span>
+        LIVE ON AWS ECS FARGATE
+      </span>
+      <span class="meta-tag">Container: nginx:alpine | Auth: GitHub OIDC</span>
+    </div>
+
+    <header>
+      <div class="eyebrow">&gt; hello_world --target=devops-1</div>
+      <h1>Steven Swenson</h1>
+      <p class="lead">
+        Systems-minded technologist transitioning into <strong>DevOps Engineering</strong>.
+        Combining a <strong>Computer Science</strong> foundation, <strong>production Azure VM automation</strong>,
+        two years of <strong>Service Desk troubleshooting</strong>, and <strong>infrastructure runbook engineering</strong>
+        to build reliable, repeatable cloud deployments.
+      </p>
+    </header>
+
+    <section>
+      <div class="section-title">How This Page Was Deployed (Click Any Stage)</div>
+      <div class="pipeline-card">
+        <div class="pipeline-steps">
+          <button class="step-btn active" onclick="showStage(0, this)">
+            <span class="step-num">01 / CI GATE</span>
+            <span class="step-name">GitHub PR Check</span>
+          </button>
+          <button class="step-btn" onclick="showStage(1, this)">
+            <span class="step-num">02 / SECURITY</span>
+            <span class="step-name">AWS OIDC Auth</span>
+          </button>
+          <button class="step-btn" onclick="showStage(2, this)">
+            <span class="step-num">03 / REGISTRY</span>
+            <span class="step-name">Amazon ECR</span>
+          </button>
+          <button class="step-btn" onclick="showStage(3, this)">
+            <span class="step-num">04 / COMPUTE</span>
+            <span class="step-name">ECS Fargate</span>
+          </button>
+        </div>
+        <div class="pipeline-detail" id="stage-detail">
+          <strong>Pull Request Validation:</strong> Opening a PR against <code>main</code> triggers GitHub Actions to run a test <code>docker build</code> before any code can merge—catching broken Dockerfiles or missing assets before touching AWS.
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">Engineering &amp; Operations Foundation</div>
+      <div class="grid-2">
+        <div class="card">
+          <span class="card-tag">Cloud &amp; Scripting</span>
+          <h3>Infrastructure &amp; Architecture Co-ops</h3>
+          <p>
+            Engineered Azure virtual machine provisioning automation scripts that remain in active production use—eliminating manual setup steps and enforcing consistent environment builds.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag">Operational Empathy</span>
+          <h3>Service Desk Analyst (2 Years)</h3>
+          <p>
+            Diagnosed live production incidents across hybrid Windows and Linux environments, building disciplined root-cause troubleshooting habits and firsthand insight into what breaks in operations.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag">Systems Architecture</span>
+          <h3>Training &amp; Documentation Specialist</h3>
+          <p>
+            Authored end-to-end deployment runbooks covering multi-site cloud topologies, Active Directory, SQL, IIS, Linux containers, and VNet peering—reducing tribal knowledge and onboarding friction.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag">Education</span>
+          <h3>B.Sc. Computer Science</h3>
+          <p>
+            Graduated from Algoma University with strong fundamentals in scripting, networking, version control, and software lifecycle design.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">Hands-On Technical Stack</div>
+      <div class="card">
+        <div class="skills-group">
+          <div class="skills-label">Cloud &amp; Containers</div>
+          <div class="pill-row">
+            <span class="pill">AWS ECS (Fargate)</span>
+            <span class="pill">Amazon ECR</span>
+            <span class="pill">AWS IAM &amp; OIDC</span>
+            <span class="pill">VPC &amp; Security Groups</span>
+            <span class="pill">Amazon CloudWatch</span>
+            <span class="pill">Microsoft Azure (VMs / VNets)</span>
+            <span class="pill">Docker</span>
+          </div>
+        </div>
+
+        <div class="skills-group">
+          <div class="skills-label">CI/CD &amp; Automation</div>
+          <div class="pill-row">
+            <span class="pill">GitHub Actions</span>
+            <span class="pill">Git &amp; Pull Request Workflows</span>
+            <span class="pill">PowerShell</span>
+            <span class="pill">Bash</span>
+            <span class="pill">YAML Pipelines</span>
+          </div>
+        </div>
+
+        <div class="skills-group" style="margin-bottom: 0;">
+          <div class="skills-label">Systems &amp; Operations</div>
+          <div class="pill-row">
+            <span class="pill">Linux (systemd / Docker)</span>
+            <span class="pill">Windows Server</span>
+            <span class="pill">Active Directory &amp; DNS</span>
+            <span class="pill">IIS &amp; SQL Server</span>
+            <span class="pill">Operational Runbooks</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Steven Swenson &bull; DevOps 1 Pipeline Demo</span>
+      <span>Build: v2.0 (CI/CD Verified)</span>
+    </footer>
+  </div>
+
+  <script>
+    const stages = [
+      "<strong>Pull Request Validation:</strong> Opening a PR against <code>main</code> triggers GitHub Actions to run a test <code>docker build</code> before any code can merge—catching broken Dockerfiles or missing assets before touching AWS.",
+      "<strong>Keyless OIDC Federation:</strong> On merge to <code>main</code>, GitHub requests a short-lived OIDC token and assumes an AWS IAM Role scoped strictly to this repository's immutable subject claim—zero static AWS access keys stored.",
+      "<strong>Immutable Image Registry:</strong> GitHub Actions builds the Nginx container image, tags it with the exact <code>github.sha</code> commit hash for traceability, and pushes it to a private Amazon ECR repository.",
+      "<strong>Serverless Container Rollout:</strong> GitHub Actions renders a new ECS Task Definition revision with the new ECR image URI and triggers a rolling deployment on AWS Fargate with CloudWatch logging enabled."
+    ];
+
+    function showStage(index, btn) {
+      document.querySelectorAll(".step-btn").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("stage-detail").innerHTML = stages[index];
+    }
+  </script>
+</body>
+</html>
